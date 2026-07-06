@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraMetrics | Premium Data Visualization Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- ApexCharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- PapaParse for CSV parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+</head>
+<body class="theme-aurora">
+    <!-- Background glows -->
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+
+    <!-- Sidebar navigation -->
+    <aside class="sidebar">
+        <div class="logo-container">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M11,6V14H13V6H11M11,16V18H13V16H11Z" />
+                </svg>
+            </div>
+            <span class="logo-text">AuraMetrics</span>
+        </div>
+
+        <ul class="nav-list">
+            <li class="nav-item active" data-target="dashboard">
+                <a href="#dashboard">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="9"></rect>
+                        <rect x="14" y="3" width="7" height="5"></rect>
+                        <rect x="14" y="12" width="7" height="9"></rect>
+                        <rect x="3" y="16" width="7" height="5"></rect>
+                    </svg>
+                    Dashboard
+                </a>
+            </li>
+            <li class="nav-item" data-target="datagrid">
+                <a href="#datagrid">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3h18v18H3Z"></path>
+                        <path d="M3 9h18"></path>
+                        <path d="M3 15h18"></path>
+                        <path d="M9 3v18"></path>
+                        <path d="M15 3v18"></path>
+                    </svg>
+                    Data Explorer
+                </a>
+            </li>
+            <li class="nav-item" data-target="upload">
+                <a href="#upload">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Upload Dataset
+                </a>
+            </li>
+        </ul>
+
+        <div class="theme-selector">
+            <div class="theme-title">Aesthetic</div>
+            <div class="theme-options">
+                <button class="theme-btn btn-aurora active" data-theme="aurora" title="Midnight Aurora"></button>
+                <button class="theme-btn btn-cyberpunk" data-theme="cyberpunk" title="Cyberpunk Neon"></button>
+                <button class="theme-btn btn-mist" data-theme="mist" title="Forest Mist"></button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header>
+            <div class="header-title">
+                <h1 id="view-title">Executive Dashboard</h1>
+                <p id="dataset-status">Active Dataset: SaaS Growth Metrics</p>
+            </div>
+            <div class="header-controls">
+                <div class="dataset-select-wrapper">
+                    <select id="dataset-picker" class="dataset-select">
+                        <option value="saas">SaaS Analytics</option>
+                        <option value="crypto">Crypto Portfolio</option>
+                        <option value="traffic">Web Traffic Logs</option>
+                        <option value="custom" id="custom-option" disabled>Custom Upload</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- VIEW 1: Dashboard View -->
+        <div id="dashboard-view" class="panel-view active">
+            <!-- KPI Cards Grid -->
+            <section class="metrics-grid">
+                <!-- KPI 1 -->
+                <div class="card kpi-card">
+                    <div class="kpi-header">
+                        <span id="kpi-label-1">Monthly Recurring Revenue</span>
+                        <div class="kpi-icon-wrapper">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                                <line x1="12" y1="1" x2="12" y2="23"></line>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-body">
+                        <span class="kpi-value" id="kpi-val-1">$45,231</span>
+                        <span class="kpi-change up" id="kpi-change-1">
+                            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                            12.4%
+                        </span>
+                    </div>
+                    <div class="kpi-sparkline" id="sparkline-1"></div>
+                </div>
+
+                <!-- KPI 2 -->
+                <div class="card kpi-card">
+                    <div class="kpi-header">
+                        <span id="kpi-label-2">Active Subscribers</span>
+                        <div class="kpi-icon-wrapper">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-body">
+                        <span class="kpi-value" id="kpi-val-2">1,248</span>
+                        <span class="kpi-change up" id="kpi-change-2">
+                            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                            8.2%
+                        </span>
+                    </div>
+                    <div class="kpi-sparkline" id="sparkline-2"></div>
+                </div>
+
+                <!-- KPI 3 -->
+                <div class="card kpi-card">
+                    <div class="kpi-header">
+                        <span id="kpi-label-3">Customer Acquisition Cost</span>
+                        <div class="kpi-icon-wrapper">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="16"></line>
+                                <line x1="8" y1="12" x2="16" y2="12"></line>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-body">
+                        <span class="kpi-value" id="kpi-val-3">$70</span>
+                        <span class="kpi-change down" id="kpi-change-3">
+                            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            4.1%
+                        </span>
+                    </div>
+                    <div class="kpi-sparkline" id="sparkline-3"></div>
+                </div>
+
+                <!-- KPI 4 -->
+                <div class="card kpi-card">
+                    <div class="kpi-header">
+                        <span id="kpi-label-4">Churn Rate</span>
+                        <div class="kpi-icon-wrapper">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-body">
+                        <span class="kpi-value" id="kpi-val-4">2.1%</span>
+                        <span class="kpi-change down" id="kpi-change-4">
+                            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            0.3%
+                        </span>
+                    </div>
+                    <div class="kpi-sparkline" id="sparkline-4"></div>
+                </div>
+            </section>
+
+            <!-- Main Charts & Controls Panel -->
+            <section class="visuals-panel">
+                <!-- Large Chart Display Card -->
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title-group">
+                            <h2 id="main-chart-title">Data Trends</h2>
+                            <p id="main-chart-subtitle">Analyzing metric values over time</p>
+                        </div>
+                        <div class="chart-actions">
+                            <div class="btn-group" id="chart-type-tabs">
+                                <button class="btn-tab active" data-type="area">Area</button>
+                                <button class="btn-tab" data-type="line">Line</button>
+                                <button class="btn-tab" data-type="bar">Bar</button>
+                                <button class="btn-tab" data-type="donut" id="donut-tab">Donut</button>
+                            </div>
+                            <button class="btn-action" id="btn-export" title="Export as PNG">
+                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="main-chart"></div>
+                </div>
+
+                <!-- Chart Config Panel -->
+                <div class="card config-card">
+                    <h2 class="config-title">Visualization Settings</h2>
+                    
+                    <div class="form-group">
+                        <label for="x-axis-select">X-Axis (Label Dimension)</label>
+                        <select id="x-axis-select" class="custom-select"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="y-axis-select">Y-Axis (Metrics to Measure)</label>
+                        <select id="y-axis-select" class="custom-select" multiple style="height: 120px;"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="aggregate-select">Aggregation Method</label>
+                        <select id="aggregate-select" class="custom-select">
+                            <option value="none">Raw Data Points</option>
+                            <option value="sum">Sum</option>
+                            <option value="avg">Average (Mean)</option>
+                            <option value="count">Record Count</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 0.5rem;">
+                        <label>Tip</label>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4;">
+                            Hold <kbd style="background: rgba(255,255,255,0.1); padding: 2px 4px; border-radius: 3px;">Ctrl</kbd> or <kbd style="background: rgba(255,255,255,0.1); padding: 2px 4px; border-radius: 3px;">Cmd</kbd> to select multiple Y-axis columns for multi-line comparison!
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- VIEW 2: Data Explorer (Data Grid) -->
+        <div id="datagrid-view" class="panel-view">
+            <div class="card">
+                <div class="datagrid-header">
+                    <div class="search-wrapper">
+                        <input type="text" id="grid-search" class="search-input" placeholder="Search rows...">
+                    </div>
+                    <button class="btn-action" id="btn-export-csv">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Export CSV
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table" id="data-table">
+                        <thead>
+                            <tr id="table-headers">
+                                <!-- Headers populated via JS -->
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Body rows populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="data-table-pagination">
+                    <span id="pagination-info">Showing 1-10 of 100 entries</span>
+                    <div class="pagination-controls">
+                        <button class="btn-pagination" id="btn-prev" disabled>Previous</button>
+                        <button class="btn-pagination" id="btn-next">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: Upload Center -->
+        <div id="upload-view" class="panel-view">
+            <div class="card">
+                <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem;">Load & Visualize Your Own Datasets</h2>
+                
+                <div class="upload-area" id="drop-zone">
+                    <input type="file" id="file-input" class="upload-input" accept=".csv,.json">
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 24 24" width="36" height="36" stroke="currentColor" stroke-width="2" fill="none">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                    </div>
+                    <div class="upload-text">
+                        <h3>Drag & Drop Data File Here</h3>
+                        <p>Supports standard <strong>CSV</strong> or <strong>JSON</strong> files (Max 5MB)</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--color-primary)">Or click to browse files from your computer</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 3rem;">
+                    <h3 style="font-size: 1rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 1rem;">Choose a Preloaded Dataset</h3>
+                    <div class="sample-datasets-grid">
+                        <div class="sample-card" data-sample="saas">
+                            <span class="sample-name">SaaS Platform Growth</span>
+                            <span class="sample-desc">Monthly Recurring Revenue (MRR), CAC, User Churn, Active customers. Perfect for cohort analysis.</span>
+                        </div>
+                        <div class="sample-card" data-sample="crypto">
+                            <span class="sample-name">Crypto Portfolio Metrics</span>
+                            <span class="sample-desc">BTC, ETH, and SOL valuations, trading volumes, and allocations over the last 30 days.</span>
+                        </div>
+                        <div class="sample-card" data-sample="traffic">
+                            <span class="sample-name">Web Traffic Logs</span>
+                            <span class="sample-desc">Daily sessions, page views, bounce rates, and organic/paid conversions over time.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
